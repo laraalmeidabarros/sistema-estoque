@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="cartoes">
+  <div class="cartao"><span>Produtos</span><strong>{{ resumo.total }}</strong></div>
+  <div class="cartao"><span>Unidades em estoque</span><strong>{{ resumo.unidades }}</strong></div>
+  <div class="cartao"><span>Valor em estoque</span><strong>{{ resumo.valor | brl }}</strong></div>
+  <div class="cartao {{ 'alerta' if resumo.baixos + resumo.zerados else '' }}">
+    <span>Precisam de reposição</span><strong>{{ resumo.baixos + resumo.zerados }}</strong>
+  </div>
+</section>
+
+{% if alertas %}
+<section class="alerta-caixa">
+  <h2>⚠️ Alertas de estoque</h2>
+  <ul>
+    {% for p in alertas %}
+    <li>
+      <span class="selo {{ p.status }}">{{ rotulos[p.status] }}</span>
+      <strong>{{ p.nome }}</strong> ({{ p.codigo }}):
+      {% if p.quantidade == 0 %}acabou{% else %}restam {{ p.quantidade }}{% endif %}, mínimo {{ p.minimo }}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="painel">
+  <form class="busca" method="get">
+    <input type="search" name="q" value="{{ busca }}" placeholder="Buscar por nome ou código" />
+    <label class="check"><input type="checkbox" name="alerta" value="1" {{ 'checked' if so_alerta }} /> Só alertas</label>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  {% if produtos %}
+  <div class="tabela-rolagem">
+    <table>
+      <thead>
+        <tr><th>Código</th><th>Produto</th><th>Preço</th><th>Qtd</th><th>Mín.</th><th>Status</th><th>Movimentar</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for p in produtos %}
+        <tr>
+          <td>{{ p.codigo }}</td>
+          <td>{{ p.nome }}</td>
+          <td>{{ p.preco | brl }}</td>
+          <td><strong>{{ p.quantidade }}</strong></td>
+          <td>{{ p.minimo }}</td>
+          <td><span class="selo {{ p.status }}">{{ rotulos[p.status] }}</span></td>
+          <td>
+            <form class="mov" method="post" action="{{ url_for('movimentar', produto_id=p.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="number" name="quantidade" min="1" value="1" aria-label="Quantidade" />
+              <button name="tipo" value="entrada" class="entrada">+ Entrada</button>
+              <button name="tipo" value="saida" class="saida">− Saída</button>
+            </form>
+          </td>
+          <td class="acoes">
+            <a href="{{ url_for('editar_produto', produto_id=p.id) }}">Editar</a>
+            <form method="post" action="{{ url_for('excluir_produto', produto_id=p.id) }}"
+                  onsubmit="return confirm('Excluir este produto? O histórico dele também será apagado.')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="link perigo">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="vazio">Nenhum produto encontrado. <a href="{{ url_for('novo_produto') }}">Cadastre o primeiro</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

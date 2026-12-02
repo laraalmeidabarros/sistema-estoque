@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar produto' if produto else 'Novo produto' }}{% endblock %}
+{% block conteudo %}
+<section class="painel estreito">
+  <h1>{{ 'Editar produto' if produto else 'Novo produto' }}</h1>
+  <form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <label>Código
+      <input name="codigo" value="{{ valores.get('codigo', '') }}" maxlength="30" placeholder="Ex.: CAN-001" required />
+    </label>
+    <label>Nome
+      <input name="nome" value="{{ valores.get('nome', '') }}" maxlength="80" placeholder="Ex.: Caneta azul" required />
+    </label>
+    {% if produto %}
+      <p class="dica">Quantidade atual: <strong>{{ produto.quantidade }}</strong>. Para alterar, use Entrada ou Saída no painel.</p>
+    {% else %}
+      <label>Quantidade inicial
+        <input type="number" name="quantidade" min="0" value="{{ valores.get('quantidade', 0) }}" />
+      </label>
+    {% endif %}
+    <label>Estoque mínimo (abaixo disso, gera alerta)
+      <input type="number" name="minimo" min="0" value="{{ valores.get('minimo', 0) }}" />
+    </label>
+    <label>Preço (R$)
+      <input name="preco" value="{{ valores.get('preco', '') }}" inputmode="decimal" placeholder="0,00" />
+    </label>
+    <div class="linha">
+      <button type="submit">Salvar</button>
+      <a href="{{ url_for('index') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Movimentações{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h1>Últimas movimentações</h1>
+  {% if itens %}
+  <div class="tabela-rolagem">
+    <table>
+      <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Qtd</th><th>Motivo</th></tr></thead>
+      <tbody>
+        {% for m in itens %}
+        <tr>
+          <td>{{ m.criado_em | data_br }}</td>
+          <td>{{ m.nome }} <small>({{ m.codigo }})</small></td>
+          <td><span class="selo {{ m.tipo }}">{{ 'Entrada' if m.tipo == 'entrada' else 'Saída' }}</span></td>
+          <td>{{ m.quantidade }}</td>
+          <td>{{ m.motivo }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="vazio">Ainda não há movimentações.</p>
+  {% endif %}
+</section>
+{% endblock %}
